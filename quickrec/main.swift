@@ -5,14 +5,16 @@ import AudioToolbox
 import AVFoundation
 
 // MARK: - Config
-let OUTPUT_DIR   = ("~/Documents/Screenshots" as NSString).expandingTildeInPath
+// Change with: defaults write io.github.nataliapipas.quickrec outputDir ~/some/folder
+let OUTPUT_DIR   = ((UserDefaults.standard.string(forKey: "outputDir") ?? "~/Documents/QuickRec")
+                    as NSString).expandingTildeInPath
 let INPUT_DEVICE = "Aggregate Device"        // CoreAudio aggregate (mic + BlackHole)
 let MULTI_OUTPUT = "Multi-Output Device"      // speakers + BlackHole, for system-audio capture
 let SYSTEM_AUDIO_SUBDEVICE = "BlackHole"      // sub-device name prefix carrying system audio
 let LOG_PATH     = ("~/Library/Logs/QuickRec.log" as NSString).expandingTildeInPath
 
 // Capture runs through a CoreAudio HAL IOProc on the aggregate device rather than
-// shelling out to `ffmpeg -f avfoundation`. Measured 2026-08-07: ffmpeg's avfoundation
+// shelling out to `ffmpeg -f avfoundation`. Measured: ffmpeg's avfoundation
 // input silently DROPPED ~10% of every recording (a 61-min meeting held 54:41 of audio),
 // spread as ~12ms gaps throughout. It is not a device or sample-rate problem — the bare
 // built-in mic loses the same ~10%, and neither -drop_late_frames nor -thread_queue_size
@@ -486,7 +488,10 @@ final class AppController: NSObject {
 
     @objc func toggle()   { recorder.toggleRecordPause(); updateUI() }
     @objc func stopSave() { recorder.stopAndSave(); updateUI() }
-    @objc func openFolder() { NSWorkspace.shared.open(URL(fileURLWithPath: OUTPUT_DIR)) }
+    @objc func openFolder() {
+        try? FileManager.default.createDirectory(atPath: OUTPUT_DIR, withIntermediateDirectories: true)
+        NSWorkspace.shared.open(URL(fileURLWithPath: OUTPUT_DIR))
+    }
     @objc func quitApp()  { recorder.stopAndSave(); NSApp.terminate(nil) }
 
     private func statusImage(_ name: String) -> NSImage? {

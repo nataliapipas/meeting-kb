@@ -4,7 +4,8 @@ A tiny macOS menu-bar recorder for meetings. It captures your microphone **and**
 
 - **left channel = mic**, **right channel = system audio**
 - **⌘⇧6**: start / pause / resume
-- **⌘⇧7**: stop and save to `~/Documents/Screenshots/rec-YYYYMMDD-HHMMSS.m4a` (the file is then revealed in Finder)
+- **⌘⇧7**: stop and save to `~/Documents/QuickRec/rec-YYYYMMDD-HHMMSS.m4a` (the file is then revealed in Finder). The folder is created on first use. To save somewhere else:
+  `defaults write io.github.nataliapipas.quickrec outputDir ~/path/to/folder`, then relaunch QuickRec
 - Log: `~/Library/Logs/QuickRec.log`
 
 The whole app is one Swift file with no dependencies beyond the Xcode command-line tools.

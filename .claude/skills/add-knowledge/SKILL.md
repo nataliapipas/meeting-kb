@@ -1,6 +1,6 @@
 ---
 name: add-knowledge
-description: Ingest a meeting recording into the knowledge base — transcribe it, write a meeting note, and update topic files. Use when the user says "add this to the knowledge base", "process this recording", or runs `/add-knowledge <path>`. By default the audio + recording are deleted after transcription; pass `keep` to retain them. Examples — "/add-knowledge ~/Documents/Screenshots/screenshot 14.mov", "/add-knowledge <path> keep", "add this meeting to kb: <path>".
+description: Ingest a meeting recording into the knowledge base — transcribe it, write a meeting note, and update topic files. Use when the user says "add this to the knowledge base", "process this recording", or runs `/add-knowledge <path>`. By default the audio + recording are deleted after transcription; pass `keep` to retain them. Examples — "/add-knowledge ~/Documents/QuickRec/rec-20260115-100000.m4a", "/add-knowledge <path> keep", "add this meeting to kb: <path>".
 user_invocable: true
 ---
 
@@ -63,7 +63,7 @@ Read `transcripts/pending-<ts>.txt` (use Read tool, full file if under 2000 line
 From the transcript, propose:
 
 - **slug**: kebab-case, format `YYYY-MM-DD-<short-topic>`. Topic should be 2–4 words capturing the main subject. Examples: `2026-05-25-data-platform-ownership`, `2026-05-25-hiring-sync`. For the date, use the **first** of these that applies:
-  1. **A `rec-YYYYMMDD-HHMMSS` filename** (QuickRec's convention) — parse the date straight out of it. This is the recording's *start* time and is the most reliable source available. Note that mtime is the *end* time, so a long recording can straddle a day boundary or an hour that misleads; prefer the filename. Example: `rec-20260807-140235.m4a` → `2026-08-07`, started 14:02.
+  1. **A `rec-YYYYMMDD-HHMMSS` filename** (QuickRec's convention) — parse the date straight out of it. This is the recording's *start* time and is the most reliable source available. Note that mtime is the *end* time, so a long recording can straddle a day boundary or an hour that misleads; prefer the filename. Example: `rec-20260115-140235.m4a` → `2026-01-15`, started 14:02.
   2. **The file's mtime**, for backlog ingests of older files (see "Backlog ingests").
   3. **Today's date**, for a fresh recording with no date in the name.
 - **title**: a one-line human title, e.g. "Data platform ownership and streaming pipelines".

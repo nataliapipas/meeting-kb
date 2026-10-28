@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Transcribe a video/audio file into transcripts/<slug>.{txt,srt}
 # Usage: ./transcribe.sh <slug> <input-file>
-#   ./transcribe.sh hiring-sync-2026-05-20 ~/Documents/Screenshots/screenshot\ 14.mov
+#   ./transcribe.sh 2026-01-15-hiring-sync ~/Documents/QuickRec/rec-20260115-100000.m4a
 set -euo pipefail
 
 SLUG="${1:?usage: transcribe.sh <slug> <input-file>}"
@@ -29,13 +29,13 @@ ffmpeg -hide_banner -loglevel error -y \
 # Report dropped capture audio by comparing the SOURCE's real sample count against
 # the timeline it claims. Do NOT compare the extracted WAV against the source
 # duration: aresample pads the WAV out to the container timeline, so those two always
-# agree and the check can never fire (learned the hard way on rec-20260810-140321,
-# which lost 10% and passed silently).
+# agree and the check can never fire (learned the hard way on a recording
+# that lost 10% and passed silently).
 # Parse BY KEY, never by position. ffprobe emits stream fields in its own internal
 # order (sample_rate, duration_ts, nb_read_frames) regardless of the order asked for
 # in -show_entries, so the old `-of ...:nk=1` + positional `read` assigned the sample
-# rate to src_frames and warned on essentially every file. Caught 2026-09-11 on
-# rec-20260910-152612, which is healthy but was reported as "missing 86.5%".
+# rate to src_frames and warned on essentially every file. Caught on a healthy
+# recording that was reported as "missing 86.5%".
 probe="$(ffprobe -v error -select_streams a:0 -count_frames \
     -show_entries stream=nb_read_frames,duration_ts,sample_rate \
     -of default=nw=1 "$INPUT" 2>/dev/null)"
@@ -61,7 +61,7 @@ awk -v f="${src_frames:-0}" -v d="${src_ts:-0}" -v r="${src_rate:-0}" 'BEGIN{
 # plain --prompt stayed faithful (703) and fixed the same terms.
 #
 # Keep the prompt as ONE flat comma-separated vocabulary list. Do NOT introduce
-# labelled sections like "People: Alice, Bob, ..." — measured 2026-08-10, that
+# labelled sections like "People: Alice, Bob, ..." — measured: that
 # framing made Whisper read the audio as a labelled dialogue and invent a speaker
 # name ("<Name>:") on 100 of 251 lines, self-reinforcing via context
 # carry-over. Removing the label alone dropped it to zero with no vocabulary loss.

@@ -7,7 +7,7 @@ A local, plain-markdown knowledge base built from your meeting recordings, for u
 3. **Distil**: the `/add-knowledge` Claude Code skill writes a meeting note (summary, decisions, action items, open questions with `[hh:mm:ss]` citations) and appends cited entries to cross-cutting **topic** files. Over time each topic becomes a dated, sourced timeline you can ask questions of.
 
 ```
-/add-knowledge ~/Documents/Screenshots/rec-20261028-140235.m4a
+/add-knowledge ~/Documents/QuickRec/rec-20260115-140235.m4a
 ```
 
 ## Layout
@@ -51,7 +51,7 @@ The default model (`large-v3-turbo`, quantised, ~550 MB) is multilingual and tra
 
 ## QuickRec
 
-A menu-bar recorder. **⌘⇧6** starts, pauses and resumes; **⌘⇧7** stops and saves to `~/Documents/Screenshots/rec-YYYYMMDD-HHMMSS.m4a`. The output is stereo: **left = your mic, right = system audio** (the other people on the call). See [`quickrec/README.md`](quickrec/README.md) for the one-time audio setup and why it doesn't just shell out to ffmpeg.
+A menu-bar recorder. **⌘⇧6** starts, pauses and resumes; **⌘⇧7** stops and saves to `~/Documents/QuickRec/rec-YYYYMMDD-HHMMSS.m4a`. The output is stereo: **left = your mic, right = system audio** (the other people on the call). See [`quickrec/README.md`](quickrec/README.md) for the one-time audio setup and why it doesn't just shell out to ffmpeg.
 
 ```sh
 ./quickrec/build.sh            # builds ~/Applications/QuickRec.app
