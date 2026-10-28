@@ -1,0 +1,1 @@
+Weekly engineering sync. Terms: Kubernetes, Postgres, ClickHouse, Airflow, DAGs, dbt, Grafana, OKRs, Q3 roadmap, Alice, Bob, Priya, Mateo.

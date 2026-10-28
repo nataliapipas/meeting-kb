@@ -1,0 +1,22 @@
+# Deny by default: this folder is also a live, private knowledge base.
+# Only the tooling below is published; recordings, transcripts, notes, topics,
+# LOCAL.md and whisper-prompt.txt stay on your machine.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/transcribe.sh
+!/whisper-prompt.example.txt
+!/LOCAL.example.md
+!/quickrec/
+!/notes/
+/notes/*
+!/notes/_template.md
+!/.claude/
+/.claude/*
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/add-knowledge/
+
+quickrec/*backup*
+.DS_Store
