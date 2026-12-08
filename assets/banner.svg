@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="meeting-kb: record meetings, transcribe locally, build a cited knowledge base">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f97316"/>
+      <stop offset="1" stop-color="#ec4899"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="360" rx="24" fill="url(#bg)"/>
+
+  <!-- Title block -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="72" y="150" font-size="72" font-weight="700" fill="#f8fafc" letter-spacing="-1.5">meeting-kb</text>
+    <rect x="74" y="172" width="120" height="6" rx="3" fill="url(#accent)"/>
+    <text x="72" y="228" font-size="26" fill="#cbd5e1">Record your meetings. Get a cited,</text>
+    <text x="72" y="264" font-size="26" fill="#cbd5e1">searchable knowledge base.</text>
+    <text x="72" y="310" font-size="17" fill="#94a3b8" letter-spacing="0.5">macOS · local transcription · plain markdown · Claude Code</text>
+  </g>
+
+  <!-- Pipeline: mic → waveform → note → topics -->
+  <g transform="translate(700,110)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- mic -->
+    <circle cx="40" cy="70" r="40" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <rect x="31" y="46" width="18" height="32" rx="9" fill="#f97316"/>
+    <path d="M24 66 a16 16 0 0 0 32 0" stroke="#f97316" stroke-width="3"/>
+    <line x1="40" y1="82" x2="40" y2="94" stroke="#f97316" stroke-width="3"/>
+
+    <line x1="92" y1="70" x2="128" y2="70" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <!-- waveform -->
+    <g stroke="#ec4899" stroke-width="5">
+      <line x1="142" y1="60" x2="142" y2="80"/>
+      <line x1="154" y1="44" x2="154" y2="96"/>
+      <line x1="166" y1="30" x2="166" y2="110"/>
+      <line x1="178" y1="52" x2="178" y2="88"/>
+      <line x1="190" y1="38" x2="190" y2="102"/>
+      <line x1="202" y1="56" x2="202" y2="84"/>
+      <line x1="214" y1="64" x2="214" y2="76"/>
+    </g>
+
+    <line x1="228" y1="70" x2="264" y2="70" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <!-- note -->
+    <path d="M280 14 h54 l22 22 v90 a6 6 0 0 1 -6 6 h-70 a6 6 0 0 1 -6 -6 v-106 a6 6 0 0 1 6 -6 z" fill="#f8fafc"/>
+    <path d="M334 14 v22 h22" stroke="#cbd5e1" stroke-width="2"/>
+    <g stroke-width="5">
+      <line x1="290" y1="50" x2="330" y2="50" stroke="#0f172a"/>
+      <line x1="290" y1="68" x2="342" y2="68" stroke="#94a3b8"/>
+      <line x1="290" y1="84" x2="336" y2="84" stroke="#94a3b8"/>
+      <line x1="290" y1="100" x2="324" y2="100" stroke="#94a3b8"/>
+      <line x1="290" y1="116" x2="340" y2="116" stroke="#f97316"/>
+    </g>
+
+    <line x1="372" y1="70" x2="408" y2="70" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <!-- topic graph -->
+    <g stroke="#475569" stroke-width="2">
+      <line x1="440" y1="70" x2="492" y2="26"/>
+      <line x1="440" y1="70" x2="500" y2="78"/>
+      <line x1="440" y1="70" x2="474" y2="122"/>
+      <line x1="492" y1="26" x2="500" y2="78"/>
+    </g>
+    <circle cx="440" cy="70" r="14" fill="#ec4899"/>
+    <circle cx="492" cy="26" r="10" fill="#a78bfa"/>
+    <circle cx="500" cy="78" r="11" fill="#f97316"/>
+    <circle cx="474" cy="122" r="9" fill="#38bdf8"/>
+  </g>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#94a3b8" text-anchor="middle">
+    <text x="740" y="268">record</text>
+    <text x="878" y="268">transcribe</text>
+    <text x="1018" y="268">summarise</text>
+    <text x="1170" y="268">connect</text>
+  </g>
+</svg>
