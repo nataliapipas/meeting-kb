@@ -20,3 +20,16 @@
 
 quickrec/*backup*
 .DS_Store
+
+# Media and build output never belong in the repo, even inside the tooling folders
+# that are un-ignored above (a test recording left in quickrec/ would otherwise slip in).
+*.m4a
+*.wav
+*.mp3
+*.mov
+*.mp4
+*.webm
+*.srt
+*.app/
+/.claude/skills/add-knowledge/*
+!/.claude/skills/add-knowledge/SKILL.md

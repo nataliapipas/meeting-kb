@@ -11,7 +11,7 @@ Whisper output → correct term. Applied when writing notes and topics; `transcr
 | post gress / post green | Postgres | |
 | click house | ClickHouse | |
 | air flow / air handler | Airflow | the orchestrator |
-| Alex / Alec _(as a person)_ | Aleks | teammate; Whisper anglicises the spelling |
+| Shawn / Shaun _(as a person)_ | Seán | example name; Whisper anglicises the spelling |
 
 ## Corpus history
 

@@ -210,7 +210,7 @@ Nothing else. The user can review and edit.
 
 ## Over-long recordings (the recorder was left running)
 
-It's easy to forget to stop QuickRec — phrased as "I forgot to stop the recording", or "/add-knowledge for the relevant part". A `rec-*.m4a` can then run many hours past the meeting (one ran **17 h 51 m** for a 2 h meeting). **Never transcribe the whole thing** — at ~5x realtime that is hours of compute, and the tail is the user's private life, not work.
+It's easy to forget to stop QuickRec — phrased as "I forgot to stop the recording", or "/add-knowledge for the relevant part". A `rec-*.m4a` can then run many hours past the meeting (easily 10+ hours after a 1–2 h meeting). **Never transcribe the whole thing** — at ~5x realtime that is hours of compute, and the tail is unrelated to the meeting and may be private.
 
 **Find the meeting by channel level first.** QuickRec recordings are stereo, **left = mic, right = system audio**, so the right channel is the tell: while a call is live it sits around -18 to -25 dB, and it drops to about -100 dB the moment the call ends. Profile per minute:
 
