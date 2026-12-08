@@ -29,6 +29,8 @@ The `.gitignore` is **deny-by-default**: the folder you work in *is* the repo, a
 
 ## Setup
 
+Requires macOS on Apple Silicon (Intel works, but transcription is several times slower), the Xcode command-line tools (`xcode-select --install`, for building QuickRec) and [Claude Code](https://claude.com/claude-code).
+
 ```sh
 brew install ffmpeg whisper-cpp
 mkdir -p ~/.cache/whisper
@@ -43,6 +45,8 @@ cp LOCAL.example.md LOCAL.md
 Then open Claude Code in this folder. `/add-knowledge` is available as a project skill.
 
 The default model (`large-v3-turbo`, quantised, ~550 MB) is multilingual and transcribes at about 5x realtime on Apple Silicon. To use a different one, set `WHISPER_MODEL=/path/to/model.bin`.
+
+Transcription assumes **English**. For other languages set `WHISPER_LANG` to a language code (`es`, `pt`, …), or to `auto` to detect it per recording. Put it in your shell profile (e.g. `export WHISPER_LANG=auto` in `~/.zshrc`) so `/add-knowledge` picks it up too.
 
 ### Tuning transcription for your vocabulary
 

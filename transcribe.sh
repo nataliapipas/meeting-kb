@@ -7,6 +7,10 @@ set -euo pipefail
 SLUG="${1:?usage: transcribe.sh <slug> <input-file>}"
 INPUT="${2:?usage: transcribe.sh <slug> <input-file>}"
 MODEL="${WHISPER_MODEL:-$HOME/.cache/whisper/ggml-large-v3-turbo-q5_0.bin}"
+# Spoken language: an ISO code (en, es, pt, ...) or "auto" to detect it per recording.
+# Defaults to English; detection is slightly slower and can misfire on short or noisy
+# openings, so pin the language if all your meetings share one.
+LANG_CODE="${WHISPER_LANG:-en}"
 
 cd "$(dirname "$0")"
 mkdir -p audio transcripts recordings
@@ -72,7 +76,7 @@ if [ -s "$PROMPT_FILE" ]; then
 fi
 
 whisper-cli -m "$MODEL" -f "audio/${SLUG}.wav" \
-  -otxt -osrt -of "transcripts/${SLUG}" -l en --print-progress \
-  "${prompt_args[@]}"
+  -otxt -osrt -of "transcripts/${SLUG}" -l "$LANG_CODE" --print-progress \
+  ${prompt_args[@]+"${prompt_args[@]}"}
 
 echo "done -> transcripts/${SLUG}.{txt,srt}"
