@@ -22,6 +22,8 @@
     <string>13.0</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>QuickRec records your microphone and system audio to a file.</string>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>QuickRec opens Terminal to run /add-knowledge on a recording you just saved.</string>
     <key>NSHighResolutionCapable</key>
     <true/>
 </dict>

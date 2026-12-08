@@ -12,6 +12,12 @@ let INPUT_DEVICE = "Aggregate Device"        // CoreAudio aggregate (mic + Black
 let MULTI_OUTPUT = "Multi-Output Device"      // speakers + BlackHole, for system-audio capture
 let SYSTEM_AUDIO_SUBDEVICE = "BlackHole"      // sub-device name prefix carrying system audio
 let LOG_PATH     = ("~/Library/Logs/QuickRec.log" as NSString).expandingTildeInPath
+// Knowledge base to offer /add-knowledge into after a save. build.sh points it at this repo;
+// change with: defaults write io.github.nataliapipas.quickrec knowledgeDir ~/path/to/kb
+// The offer is skipped when the folder has no transcribe.sh (i.e. it isn't a KB root).
+let KNOWLEDGE_DIR = UserDefaults.standard.string(forKey: "knowledgeDir")
+                     .map { ($0 as NSString).expandingTildeInPath }
+let MIN_INGEST_SECONDS = 180.0   // add-knowledge skips anything shorter, so don't offer it
 
 // Capture runs through a CoreAudio HAL IOProc on the aggregate device rather than
 // shelling out to `ffmpeg -f avfoundation`. Measured: ffmpeg's avfoundation
@@ -272,6 +278,10 @@ final class Recorder {
     private var framesWritten: Int64 = 0     // guarded by writeQueue
     private var recordedSeconds: Double = 0  // accumulated across pause/resume
 
+    /// Called on the main thread with the saved path and its length in seconds. When nil
+    /// (selftest), the file is just revealed in Finder.
+    var onSaved: ((String, Double) -> Void)?
+
     func toggleRecordPause() {
         switch state {
         case .idle:      start()
@@ -446,7 +456,11 @@ final class Recorder {
         }
         let secs = Double(frames) / sampleRate
         logLine(String(format: "saved %@ (%.1f min, %lld frames)", final, secs / 60, frames))
-        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: final)])
+        if let onSaved = onSaved {
+            onSaved(final, secs)
+        } else {
+            NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: final)])
+        }
     }
 
     private func fileSize(_ path: String) -> Int {
@@ -480,9 +494,12 @@ final class AppController: NSObject {
     private var statusItem: NSStatusItem!
     private var hotKeyRefs: [EventHotKeyRef?] = []
 
+    var quitting = false
+
     func setup() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         registerHotkeys()
+        recorder.onSaved = { [weak self] path, secs in self?.recordingSaved(path, secs) }
         updateUI()
     }
 
@@ -492,7 +509,85 @@ final class AppController: NSObject {
         try? FileManager.default.createDirectory(atPath: OUTPUT_DIR, withIntermediateDirectories: true)
         NSWorkspace.shared.open(URL(fileURLWithPath: OUTPUT_DIR))
     }
-    @objc func quitApp()  { recorder.stopAndSave(); NSApp.terminate(nil) }
+    @objc func quitApp()  { quitting = true; recorder.stopAndSave(); NSApp.terminate(nil) }
+
+    // MARK: Knowledge-base hand-off
+
+    private func knowledgeRoot() -> String? {
+        guard let dir = KNOWLEDGE_DIR,
+              FileManager.default.fileExists(atPath: "\(dir)/transcribe.sh") else { return nil }
+        return dir
+    }
+
+    /// After a save, offer to ingest it with /add-knowledge. Skipped for short clips (the
+    /// skill ignores them anyway), on quit (a modal would hold up termination), and when no
+    /// knowledge base is configured — those just get the Finder reveal.
+    private func recordingSaved(_ path: String, _ secs: Double) {
+        guard !quitting, secs >= MIN_INGEST_SECONDS, let kb = knowledgeRoot() else {
+            NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+            return
+        }
+        // Defer past the stop handler so the menu-bar icon flips back to idle first.
+        DispatchQueue.main.async { self.askToIngest(path, secs, kb) }
+    }
+
+    private func askToIngest(_ path: String, _ secs: Double, _ kb: String) {
+        // The modal loop still drains the main queue, so the hotkeys keep working (a new
+        // recording can start) while this is open.
+        let alert = NSAlert()
+        alert.messageText = "Add this recording to the knowledge base?"
+        alert.informativeText = String(format: "%@ (%.0f min)\n\nOpens Terminal and runs /add-knowledge. "
+            + "By default the audio is deleted once it's transcribed.",
+            (path as NSString).lastPathComponent, secs / 60)
+        alert.addButton(withTitle: "Add to KB")
+        alert.addButton(withTitle: "Add, keep audio")
+        alert.addButton(withTitle: "Not now")
+        NSApp.activate(ignoringOtherApps: true)
+        switch alert.runModal() {
+        case .alertFirstButtonReturn:  launchAddKnowledge(path, keep: false, kb: kb)
+        case .alertSecondButtonReturn: launchAddKnowledge(path, keep: true, kb: kb)
+        default:
+            logLine("add-knowledge declined for \(path)")
+            NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+        }
+    }
+
+    /// Runs `claude "/add-knowledge <path>"` in a new Terminal window, from the KB root.
+    /// Terminal rather than a headless `claude -p`: a menu-bar app doesn't get the login
+    /// shell's PATH (claude, ffmpeg, whisper-cli), a headless run would need its tool
+    /// permissions pre-granted — including deleting the source — and any failure would be
+    /// invisible. In Terminal it's an ordinary interactive session.
+    private func launchAddKnowledge(_ path: String, keep: Bool, kb: String) {
+        func shq(_ s: String) -> String { "'" + s.replacingOccurrences(of: "'", with: "'\\''") + "'" }
+        func asq(_ s: String) -> String {
+            "\"" + s.replacingOccurrences(of: "\\", with: "\\\\")
+                    .replacingOccurrences(of: "\"", with: "\\\"") + "\""
+        }
+        let arg = "/add-knowledge \"\(path)\"" + (keep ? " keep" : "")
+        let cmd = "cd \(shq(kb)) && claude \(shq(arg))"
+        let script = "tell application \"Terminal\"\n  activate\n  do script \(asq(cmd))\nend tell"
+
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+        p.arguments = ["-e", script]
+        let err = Pipe()
+        p.standardError = err
+        p.terminationHandler = { proc in
+            let msg = String(data: err.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+            if proc.terminationStatus == 0 {
+                logLine("add-knowledge started in Terminal for \(path)\(keep ? " (keep)" : "")")
+            } else {
+                // Usually the Automation permission (System Settings → Privacy & Security →
+                // Automation → QuickRec → Terminal) was denied.
+                logLine("ERROR: could not start add-knowledge in Terminal (\(proc.terminationStatus)): "
+                      + msg.trimmingCharacters(in: .whitespacesAndNewlines))
+                DispatchQueue.main.async {
+                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+                }
+            }
+        }
+        do { try p.run() } catch { logLine("ERROR: could not run osascript: \(error)") }
+    }
 
     private func statusImage(_ name: String) -> NSImage? {
         let img = NSImage(systemSymbolName: name, accessibilityDescription: "QuickRec")
@@ -583,6 +678,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         OutputGuard.restore(reason: "launch cleanup")
     }
     func applicationWillTerminate(_ notification: Notification) {
+        AppController.shared.quitting = true   // logout/shutdown: no modal prompt
         AppController.shared.recorder.stopAndSave()
         OutputGuard.restore(reason: "quit")
     }

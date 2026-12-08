@@ -6,6 +6,8 @@ A tiny macOS menu-bar recorder for meetings. It captures your microphone **and**
 - **⌘⇧6**: start / pause / resume
 - **⌘⇧7**: stop and save to `~/Documents/QuickRec/rec-YYYYMMDD-HHMMSS.m4a` (the file is then revealed in Finder). The folder is created on first use. To save somewhere else:
   `defaults write io.github.nataliapipas.quickrec outputDir ~/path/to/folder`, then relaunch QuickRec
+- **After a save of 3 min or more**, QuickRec asks whether to add the recording to the knowledge base. **Add to KB** opens a Terminal window running `claude "/add-knowledge <file>"` from the knowledge-base root. **Add, keep audio** does the same with `keep`. **Not now** just reveals the file in Finder, as before. Shorter clips and saves on quit skip the question. `build.sh` points it at this repo. To change that:
+  `defaults write io.github.nataliapipas.quickrec knowledgeDir ~/path/to/kb` (the folder must contain `transcribe.sh`, otherwise the offer is off). The first time, macOS asks whether QuickRec may control Terminal. If you deny it, re-enable it under System Settings → Privacy & Security → Automation.
 - Log: `~/Library/Logs/QuickRec.log`
 
 The whole app is one Swift file with no dependencies beyond the Xcode command-line tools.
